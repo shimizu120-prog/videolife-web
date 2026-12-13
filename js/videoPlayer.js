@@ -49,6 +49,7 @@ export class VideoPlayer {
     this.video = video;
     this.callbacks = callbacks;
     this.active = true;
+    this.playRequested = false;
     this.started = false;
     this.lastTick = null;
   }
@@ -57,13 +58,15 @@ export class VideoPlayer {
     try {
       const YT = await loadAPI();
       if (!this.active) return;
+      // 公式APIが target を iframe に置き換えても表示領域を参照できるようにする。
+      const frame = target.parentElement;
       const { id, position, completedAt, madeForKids } = this.video;
       this.readyTimeout = setTimeout(() => this.fail({ message: loadError }), TIMEOUT_MS);
       this.player = new YT.Player(target, {
         videoId: id, width: "100%", height: "100%",
         playerVars: {
-          // cc_load_policy は指定しない。字幕のオン・オフは公式プレイヤーの設定と手動操作に従う。
-          origin: location.origin, playsinline: 1, controls: 1, autoplay: 0, loop: 0,
+          // 自動再生は下の playVideo に一本化。音量・ミュート・字幕は利用者の設定に従う。
+          origin: location.origin, playsinline: 1, controls: 1, loop: 0,
           start: completedAt || madeForKids ? 0 : position,
         },
         events: {
@@ -71,6 +74,10 @@ export class VideoPlayer {
             if (!this.active) return;
             clearTimeout(this.readyTimeout);
             this.callbacks.ready();
+            this.startWhenVisible(frame);
+          },
+          onAutoplayBlocked: () => {
+            if (this.active) this.callbacks.manual(true);
           },
           onStateChange: event => this.stateChange(event.data),
           onError: event => this.fail(describeError(event.data)),
@@ -81,6 +88,36 @@ export class VideoPlayer {
     }
   }
 
+  // 選択した1本だけを、タブが表示されプレイヤーの過半が見えた時点で一度再生する。
+  // ブラウザが拒否した場合の再試行や、ミュートによる自動再生は行わない。
+  startWhenVisible(frame) {
+    if (this.playRequested || !this.active) return;
+    const start = () => {
+      if (!this.active || this.playRequested || document.hidden) return;
+      const rect = frame.getBoundingClientRect();
+      const width = Math.min(innerWidth, rect.right) - Math.max(0, rect.left);
+      const height = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
+      if (width <= 0 || height <= 0 || width * height <= rect.width * rect.height / 2) return;
+      this.playRequested = true;
+      this.stopWaiting();
+      try { this.player.playVideo(); }
+      catch { this.callbacks.manual(true); }
+    };
+    start();
+    if (this.playRequested || !this.active) return;
+    this.observer = new IntersectionObserver(start, { threshold: [0.51, 1] });
+    this.observer.observe(frame);
+    this.onVisible = start;
+    document.addEventListener("visibilitychange", start);
+  }
+
+  stopWaiting() {
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this.onVisible) document.removeEventListener("visibilitychange", this.onVisible);
+    this.onVisible = null;
+  }
+
   stateChange(state) {
     if (!this.active) return;
     const { PLAYING, ENDED } = window.YT.PlayerState;
@@ -88,8 +125,11 @@ export class VideoPlayer {
       this.callbacks.ended(this.snapshot());
       return;
     }
-    if (this.video.madeForKids) return;
     if (state === PLAYING) {
+      this.playRequested = true;
+      this.stopWaiting();
+      this.callbacks.manual(false);
+      if (this.video.madeForKids) return;
       this.started = true;
       if (this.lastTick === null) this.lastTick = performance.now();
       if (!this.timer) this.timer = setInterval(() => this.flush(), SAVE_MS);
@@ -129,6 +169,7 @@ export class VideoPlayer {
 
   destroy() {
     this.active = false;
+    this.stopWaiting();
     clearTimeout(this.readyTimeout);
     try { this.player?.destroy(); }
     catch { /* 読み込みの途中で破棄されたフレームは画面側でも取り除く */ }

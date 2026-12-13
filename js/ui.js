@@ -14,6 +14,9 @@ const dateFormat = new Intl.DateTimeFormat("ja-JP", {
 const hourFormat = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
+const shortDate = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo", month: "long", day: "numeric", weekday: "short",
+});
 const pad = value => String(value).padStart(2, "0");
 const minutes = seconds => Math.floor(seconds / 60) + "分" + pad(seconds % 60) + "秒";
 function duration(seconds) {
@@ -39,6 +42,7 @@ function show(id, settings = false) {
   const changed = screen() !== id;
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== id;
   get("settings").hidden = !settings;
+  get("back").hidden = id !== "watch";
   document.body.dataset.screen = id;
   const heading = get(id).querySelector("h1");
   document.title = heading.textContent + "｜動画安心システム";
@@ -50,8 +54,9 @@ function show(id, settings = false) {
 }
 
 function showNext(id, set) {
+  const format = id === "today" ? shortDate : dateFormat;
   const text = set && set.nextAt > Date.now()
-    ? dateFormat.format(set.nextAt) + " " + hourFormat.format(set.nextAt) : "次回の動画取得時";
+    ? format.format(set.nextAt) + " " + hourFormat.format(set.nextAt) : "次回の動画取得時";
   get(id).querySelector(".next strong").textContent = text;
 }
 
@@ -75,6 +80,7 @@ export function initializeUI() {
 }
 
 export function showProfile(profile) {
+  document.body.dataset.profile = profile ? "edit" : "first";
   get("profile-title").textContent = profile ? "プロフィール設定" : "初期設定";
   get("intro").hidden = Boolean(profile);
   get("edit-intro").hidden = !profile;
@@ -123,6 +129,7 @@ function videoCard(video) {
   }
   card.querySelector(".duration").textContent = duration(video.seconds);
   card.querySelector(".video-title").textContent = video.title;
+  card.title = video.title;
   card.querySelector(".category").textContent = video.category;
   card.querySelector(".category").prepend(art.querySelector("svg").cloneNode(true));
   if (video.favorite) card.querySelector(".category").setAttribute("aria-label", "お気に入りチャンネル " + video.channel);
@@ -140,8 +147,8 @@ export function showList(set, notice = "") {
   get("notice").hidden = !get("notice").textContent;
   get("cards").replaceChildren(...set.videos.map(videoCard));
   get("total").hidden = set.videos.length === 0;
-  get("duration").textContent = minutes(set.totalSeconds);
-  get("max-duration").textContent = "最大" + set.profile.limitMinutes + "分";
+  get("duration").textContent = set.totalSeconds % 60 ? minutes(set.totalSeconds) : set.totalSeconds / 60 + "分";
+  get("max-duration").textContent = set.profile.limitMinutes + "分";
   get("bar").max = set.profile.limitMinutes * 60;
   get("bar").value = set.totalSeconds;
   get("bar").setAttribute("aria-valuetext", minutes(set.totalSeconds) + "、上限" + set.profile.limitMinutes + "分");
@@ -164,6 +171,7 @@ export function showDone(set, notice = "") {
 
 export function showPlayer(video) {
   get("player-loading").hidden = false;
+  get("manual-play").hidden = true;
   get("play-error").hidden = true;
   get("retry-player").hidden = true;
   get("video-title").textContent = video.title;
@@ -176,6 +184,7 @@ export function showPlayer(video) {
 }
 
 export function removeFrame() {
+  get("manual-play").hidden = true;
   get("frame").replaceChildren();
   get("frame").hidden = true;
   get("player-loading").hidden = true;

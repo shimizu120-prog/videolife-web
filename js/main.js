@@ -8,8 +8,8 @@ import { getApiKey, fetchFavorites, fetchInterests } from "./youtubeApi.js";
 import { planVideos, selectVideos } from "./videoSelector.js";
 import { periodFor, monitorSchedule } from "./scheduler.js";
 import { historyChanges, applyChanges, updateWatch, summary, resetTemporary } from "./history.js";
-import { VideoPlayer } from "./videoPlayer.js";
-import * as ui from "./ui.js";
+import { VideoPlayer } from "./videoPlayer.js?v=1.1";
+import * as ui from "./ui.js?v=1.1";
 
 let displayedId = null;
 let replayId = null;
@@ -253,6 +253,7 @@ function startPlayer() {
   const target = ui.showPlayer(video);
   player = new VideoPlayer(video, {
     ready: safe(() => { ui.get("player-loading").hidden = true; }),
+    manual: safe(needed => { ui.get("manual-play").hidden = !needed; }),
     progress: safe(sample => {
       if (!record(sample)) {
         leavePlayer();
