@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>動画安心システム</title>
+  <link rel="icon" href="images/leaf.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="sprout" viewBox="0 0 24 24">
+      <path d="M12 21v-5C12 8 7 8 2 8c0 5 3 9 10 8Zm0-4c0-9 2-14 10-14 0 5-1 10-9 10"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/>
+    </symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24">
+      <path d="m10 2-.7 2.4-2 .9-2.5-.6-2.1 3.7 1.8 2v3.2l-1.8 2 2.1 3.7 2.5-.6 2 .9L10 22h4l.7-2.4 2-.9 2.5.6 2.1-3.7-1.8-2v-3.2l1.8-2-2.1-3.7-2.5.6-2-.9L14 2Z"/><circle cx="12" cy="12" r="3.5"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 5V2m6 3V2M9 19v3m6-3v3M5 9H2m3 6H2m17-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
+    <symbol id="game" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 4 5 11 0 3-3 3-5 1l-2-2H9l-2 2c-2 2-5 2-5-1C3 10 4 6 7 6ZM6 11h4M8 9v4m7-1h.1M18 10h.1"/></symbol>
+    <symbol id="board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></symbol>
+    <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5 5q8 7 0 14M19 5q-8 7 0 14"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></symbol>
+    <symbol id="nature" viewBox="0 0 24 24"><path d="m2 19 7-13 8 13Zm12-6 3-5 6 11h-7"/><circle cx="14" cy="5" r="2"/></symbol>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M7 3v2m4-2v2m4-2v2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 1 1 10 3a9 9 0 0 0 11 11Z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.35 7 1.04-5.08 4.95 1.2 6.96L12 18l-6.22 3.3 1.2-6.96L1.9 9.4l7-1.04Z"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4m-13 3h18M8 14h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="hourglass" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14M6.5 3v3q0 2.7 5.5 6 5.5-3.3 5.5-6V3M6.5 21v-3q0-2.7 5.5-6 5.5 3.3 5.5 6v3M9 6.5h6M9 18h6"/></symbol>
+    <symbol id="twig" viewBox="0 0 54 30">
+      <path d="M4 27Q18 20 34 14L48 7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path fill="currentColor" d="M13 22Q3 20 4 8q9 3 9 14m10-4Q13 12 17 2q9 4 6 16m9-4Q26 7 34 0q4 9-2 14m6-2Q40 2 53 3q-3 8-15 9M12 23q13-3 19 5-12 3-19-5m12-5q14-3 18 4-8 4-18-4m11-5q8-3 16 2-5 5-16-2"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="brand"><img src="images/leaf.svg" alt="" width="40" height="40"><b lang="en">VideoLife</b><span>動画安心システム</span></div>
+    <button type="button" id="settings" class="secondary" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#gear"/></svg>プロフィール設定
+    </button>
+  </header>
+
+  <main>
+    <noscript>このアプリを利用するにはJavaScriptを有効にしてください。</noscript>
+    <section id="profile" class="panel" hidden>
+      <div class="landscape">
+        <svg class="twig" aria-hidden="true"><use href="#twig"/></svg>
+        <h1 id="profile-title">初期設定</h1>
+        <p id="intro">お気に入りから1チャンネル1本ずつ。<br>残りは趣味・興味から選びます。</p>
+        <p id="edit-intro" hidden>変更した設定は、<br>次回の動画更新時に反映されます。</p>
+      </div>
+      <form id="profile-form" novalidate>
+        <div class="sources">
+          <div class="field">
+            <div class="label-row">
+              <label for="channels"><svg class="icon" aria-hidden="true"><use href="#star"/></svg>お気に入りチャンネル</label>
+              <span class="priority">優先</span>
+              <span id="channel-hint" class="hint">1行に1チャンネル</span>
+            </div>
+            <textarea id="channels" name="channels" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-describedby="channel-hint source-hint input-error" placeholder="@ハンドル名&#10;https://www.youtube.com/@ハンドル名"></textarea>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="keywords"><svg class="icon" aria-hidden="true"><use href="#sprout"/></svg>趣味・興味</label>
+              <span id="hint" class="hint">1行に1キーワード</span>
+            </div>
+            <textarea id="keywords" name="keywords" rows="3" aria-describedby="hint source-hint input-error"
+              placeholder="AI関連&#10;囲碁・将棋&#10;野球"></textarea>
+          </div>
+        </div>
+        <p id="source-hint">どちらか一方だけでも登録できます。</p>
+        <div class="options">
+          <fieldset>
+            <legend><svg class="icon" aria-hidden="true"><use href="#play"/></svg>動画本数</legend>
+            <div class="segmented">
+              <label><input type="radio" name="count" value="1"><span>1本</span></label>
+              <label><input type="radio" name="count" value="2"><span>2本</span></label>
+              <label><input type="radio" name="count" value="3"><span>3本</span></label>
+            </div>
+          </fieldset>
+          <div>
+            <label for="limit"><svg class="icon" aria-hidden="true"><use href="#hourglass"/></svg>合計時間の上限</label>
+            <div class="select"><select id="limit" name="limit"></select></div>
+          </div>
+          <div>
+            <label for="hour"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>更新時刻</label>
+            <div class="select"><select id="hour" name="hour"></select></div>
+          </div>
+        </div>
+        <div id="consent-row">
+          <input id="consent" type="checkbox" aria-label="利用規約とプライバシーポリシーに同意する">
+          <div><button class="link" type="button" data-policy>利用規約とプライバシーポリシー</button><label for="consent">に同意する</label></div>
+        </div>
+        <p id="input-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="secondary" id="cancel" type="button" hidden>戻る</button>
+          <button class="primary" id="save" type="submit"><span>確定する</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="today" hidden>
+      <div class="list-head">
+        <h1>今日の動画</h1>
+        <p><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg><span id="date"></span></p>
+      </div>
+      <p role="status" id="notice" hidden></p>
+      <div id="cards"></div>
+      <template id="card">
+        <button class="video" type="button">
+          <span class="art"><svg class="icon" aria-hidden="true"><use/></svg><span class="duration"></span></span>
+          <span class="video-title" dir="auto"></span>
+          <span class="metadata"><span class="category"></span><span class="status"></span></span>
+        </button>
+      </template>
+      <div class="list-foot panel">
+        <div id="total">
+          <div class="label-row">
+            <span><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>合計再生時間</span>
+            <span><strong id="duration"></strong> / <span id="max-duration"></span></span>
+          </div>
+          <meter id="bar" min="0" value="0" aria-label="合計再生時間（秒）"></meter>
+        </div>
+        <p class="next"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>次回の動画更新 <strong></strong></p>
+      </div>
+      <button class="secondary" id="finish" type="button"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg>本日の視聴を終了する</button>
+    </section>
+
+    <section id="watch" hidden>
+      <p id="player-loading" role="status">プレイヤーを読み込み中です…</p>
+      <div id="frame"></div>
+      <p class="error" id="play-error" role="alert" hidden></p>
+      <button type="button" id="retry-player" class="primary" hidden>同じ動画を再試行</button>
+      <h1 id="video-title" dir="auto"></h1>
+      <p id="limited" class="subtle" hidden>子ども向けまたは指定不明のため、この動画の履歴・再生位置・視聴時間は保存しません。</p>
+      <button class="secondary" id="back" type="button"><svg class="icon reverse" aria-hidden="true"><use href="#arrow"/></svg>一覧へ戻る</button>
+    </section>
+
+    <section id="saved" class="panel message" hidden>
+      <svg class="stamp icon" aria-hidden="true"><use href="#check"/></svg>
+      <h1>プロフィールを保存しました。</h1>
+      <p>変更内容は次回の動画更新時に反映されます。</p>
+      <p class="next"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>次回の動画更新 <strong></strong></p>
+      <button class="primary" id="return" type="button">一覧へ戻る</button>
+    </section>
+
+    <section id="done" class="panel message" hidden>
+      <div class="sunset" aria-hidden="true"></div>
+      <svg class="stamp icon" aria-hidden="true"><use href="#sprout"/></svg>
+      <h1>本日の動画視聴は終了しました。</h1>
+      <p>今日も動画を楽しむ時間を過ごせました。</p>
+      <p id="done-notice" role="status" hidden></p>
+      <dl>
+        <div><dt>視聴済み本数</dt><dd id="watched"></dd></div>
+        <div><dt>視聴時間（概算）</dt><dd id="time"></dd></div>
+      </dl>
+      <p class="subtle" id="local-stats"></p>
+      <p class="next"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>次回の動画更新 <strong></strong></p>
+      <button class="secondary" id="replay" type="button" hidden>一覧へ戻る</button>
+    </section>
+
+    <section id="feedback" class="panel message" hidden>
+      <svg class="stamp icon" aria-hidden="true"><use href="#sprout"/></svg>
+      <h1 id="feedback-title"></h1>
+      <p id="feedback-message" role="status"></p>
+      <form id="key-form" hidden novalidate autocomplete="off">
+        <label for="api-key">YouTube Data API キー</label>
+        <input id="api-key" type="password" placeholder="キーを貼り付けてください" maxlength="160"
+          autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-describedby="key-info key-error">
+        <p id="key-error" class="error" role="alert" hidden></p>
+        <label class="key-choice"><input id="remember-key" type="checkbox">このブラウザにキーを保存する</label>
+        <p id="key-info" class="subtle">キーはGoogleへの動画情報のリクエストに使います。共有端末では保存しないでください。</p>
+        <details>
+          <summary>Google Cloudでの設定方法</summary>
+          <p><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">認証情報</a>でキーを選び、APIの制限を「YouTube Data API v3」にします。「ウェブサイト」の許可リストに次のURLを追加してください。</p>
+          <code id="allowed-site"></code>
+        </details>
+        <button class="primary" type="submit" id="connect">動画を取得する</button>
+      </form>
+      <button type="button" id="retry" class="primary" hidden>再試行する</button>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="動画・情報の提供元 YouTube（新しいタブで開く）">
+      <img src="images/developed-with-youtube.png" width="158" height="55" alt="Developed with YouTube">
+    </a>
+    <button type="button" class="link" data-policy>利用規約・プライバシー</button>
+  </footer>
+
+  <dialog id="policy" aria-labelledby="policy-title">
+    <h2 id="policy-title">利用規約・プライバシー</h2>
+    <h3>利用条件</h3>
+    <p>動画安心システムはYouTube APIサービスを使用します。動画と動画情報の提供元はYouTubeです。本システムを利用することで、<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>に同意したものとします。</p>
+    <h3>プライバシーポリシー</h3>
+    <p>動画の選出と再確認のため、入力したキーワード、チャンネルのハンドル名やID、投稿リストのID、動画IDをGoogleのYouTube Data APIに送信します。サムネイルやプレイヤーの読み込み時にはYouTubeにIPアドレスやブラウザ情報などが、再生時には再生情報などが送信されます。Googleなどの第三者が広告を配信し、Cookieなどを使って端末情報を保存・取得する場合があります。<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Googleプライバシーポリシー</a>をご確認ください。</p>
+    <p>設定と同意、動画情報、再生位置、終了状態、視聴時間、視聴済みIDと日時を、このブラウザのローカルストレージに保存します。動画の固定、再開、重複防止と視聴状況の表示に使い、端末間では同期しません。視聴記録は本システム独自の概算で、YouTubeの統計とは異なります。</p>
+    <p id="key-policy" hidden>入力したAPIキーはブラウザからGoogleへ直接送信します。保存を選ぶと、このブラウザのローカルストレージに暗号化せず保存します。同じサイトのプログラムからも読み取れます。保存しない場合は、ページを再読み込みすると入力内容が消えます。</p>
+    <p>子ども向けまたは指定不明の動画では視聴を追跡しません。終了画面への移動に必要な情報だけをページ内で一時的に扱います。API由来の情報は30日以内に更新または削除し、休止中に期限が切れた場合は次回起動時に削除します。</p>
+    <h3>保存データの削除</h3>
+    <button type="button" class="link" id="forget-key" hidden>APIキーだけを削除</button>
+    <p id="forgot-key" role="status" hidden>APIキーを削除しました。次回の動画取得時に新しいキーを入力できます。</p>
+    <p>このアクセス先のプロフィール、履歴、今日の動画をすべて削除し、初期設定に戻ります。元に戻せません。YouTube側のデータは削除されません。そちらの削除はYouTubeで行ってください。</p>
+    <div class="actions">
+      <button type="button" class="link danger" id="erase">保存データを削除</button>
+      <button type="button" id="close" class="secondary" autofocus>閉じる</button>
+    </div>
+  </dialog>
+</body>
+</html>
