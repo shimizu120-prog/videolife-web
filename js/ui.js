@@ -2,9 +2,9 @@ import {
   DEFAULT_COUNT, DEFAULT_HOUR, DEFAULT_LIMIT_MINUTES, LIMITS, NO_VIDEOS, UNAVAILABLE,
   ON_PAGES, MISSING_KEY, KEY_ERROR,
 } from "../config/config.js";
-import { statusOf, summary } from "./history.js";
-import { browserKey, StorageError } from "./storage.js";
-import { isThumbnail } from "./youtubeApi.js";
+import { statusOf, summary, remainingSeconds } from "./history.js?v=1.2";
+import { browserKey, StorageError } from "./storage.js?v=1.2";
+import { isThumbnail } from "./youtubeApi.js?v=1.2";
 
 export const get = id => document.getElementById(id);
 export const screen = () => document.querySelector("main > section:not([hidden])")?.id;
@@ -19,6 +19,7 @@ const shortDate = new Intl.DateTimeFormat("ja-JP", {
 });
 const pad = value => String(value).padStart(2, "0");
 const minutes = seconds => Math.floor(seconds / 60) + "分" + pad(seconds % 60) + "秒";
+const timeLabel = seconds => seconds % 60 ? minutes(seconds) : seconds / 60 + "分";
 function duration(seconds) {
   const hours = Math.floor(seconds / 3600);
   const mins = Math.floor(seconds / 60) % 60;
@@ -79,11 +80,12 @@ export function initializeUI() {
   get("close").addEventListener("click", () => get("policy").close());
 }
 
-export function showProfile(profile) {
+export function showProfile(profile, ended = false) {
   document.body.dataset.profile = profile ? "edit" : "first";
   get("profile-title").textContent = profile ? "プロフィール設定" : "初期設定";
   get("intro").hidden = Boolean(profile);
-  get("edit-intro").hidden = !profile;
+  get("edit-intro").hidden = !profile || ended;
+  get("closed-intro").hidden = !profile || !ended;
   get("keywords").value = profile?.keywords.join("\n") ?? "";
   get("channels").value = profile?.channels.join("\n") ?? "";
   get("limit").value = profile?.limitMinutes ?? DEFAULT_LIMIT_MINUTES;
@@ -103,10 +105,16 @@ export function inputError(message, field) {
   get(field).focus();
 }
 
-export function showSaved(set) {
-  get("return").textContent = set && (set.ended || summary(set).complete) ? "視聴完了画面へ戻る"
+export function updateSaved(set) {
+  const stats = set && summary(set);
+  get("return").textContent = set && (set.ended || stats.complete || stats.exhausted) ? "視聴完了画面へ戻る"
     : set ? "一覧へ戻る" : "戻る";
   showNext("saved", set);
+}
+
+export function showSaved(set, message) {
+  get("saved-message").textContent = message;
+  updateSaved(set);
   show("saved");
 }
 
@@ -146,25 +154,29 @@ export function showList(set, notice = "") {
   get("notice").textContent = [notice, available ? "" : empty, missing].filter(Boolean).join(" ");
   get("notice").hidden = !get("notice").textContent;
   get("cards").replaceChildren(...set.videos.map(videoCard));
-  get("total").hidden = set.videos.length === 0;
-  get("duration").textContent = set.totalSeconds % 60 ? minutes(set.totalSeconds) : set.totalSeconds / 60 + "分";
+  const elapsed = Math.ceil(set.watchedMs / 1000);
+  get("elapsed").textContent = timeLabel(elapsed);
+  get("remaining").textContent = timeLabel(remainingSeconds(set));
+  get("duration").textContent = timeLabel(set.totalSeconds);
   get("max-duration").textContent = set.profile.limitMinutes + "分";
   get("bar").max = set.profile.limitMinutes * 60;
-  get("bar").value = set.totalSeconds;
-  get("bar").setAttribute("aria-valuetext", minutes(set.totalSeconds) + "、上限" + set.profile.limitMinutes + "分");
+  get("bar").value = elapsed;
+  get("bar").setAttribute("aria-valuetext", timeLabel(elapsed) + "、上限" + set.profile.limitMinutes + "分");
   get("finish").hidden = !available || set.ended;
   showNext("today", set);
   show("today", true);
 }
 
 export function showDone(set, notice = "") {
+  const { totalWatched, complete, exhausted } = summary(set);
+  if (exhausted && !notice) notice = "本日の視聴時間が上限に達しました。";
   get("done-notice").hidden = !notice;
   get("done-notice").textContent = notice;
-  get("watched").textContent = summary(set).watched + "本";
-  get("time").textContent = minutes(Math.floor(set.watchedMs / 1000));
+  get("watched").textContent = totalWatched + "本";
+  get("time").textContent = minutes(Math.ceil(set.watchedMs / 1000));
   get("local-stats").textContent = "このアプリ内の記録です。"
     + (set.videos.some(v => v.madeForKids) ? "子ども向け・指定不明の動画は視聴時間に含みません。" : "");
-  get("replay").hidden = set.ended || !summary(set).complete;
+  get("replay").hidden = set.ended || exhausted || !complete;
   showNext("done", set);
   show("done", true);
 }
@@ -196,13 +208,14 @@ export function showPlayError(message) {
   get("retry-player").hidden = false;
 }
 
-export function feedback(title, message, retry = false, settings = false) {
+export function feedback(title, message, retry = false, settings = false, redraw = false) {
   const setup = ON_PAGES && (message === MISSING_KEY || message === KEY_ERROR);
   get("key-form").hidden = !setup;
   get("key-error").hidden = true;
   get("remember-key").checked = false;
   get("feedback-title").textContent = setup && message === MISSING_KEY ? "YouTubeとの接続設定" : title;
   get("feedback-message").textContent = message;
-  get("retry").hidden = !retry;
+  get("retry").hidden = !retry || setup;
+  get("keep-list").hidden = get("redraw-note").hidden = !redraw;
   show("feedback", settings);
 }

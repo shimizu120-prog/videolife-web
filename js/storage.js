@@ -1,7 +1,7 @@
 import {
-  STORAGE_KEY, VERSION, VIDEO_ID, MAX_AGE_MS, MIN_SECONDS, DEFAULT_LIMIT_MINUTES, CHECK_MS,
-} from "../config/config.js";
-import { isProfile } from "./profile.js";
+  STORAGE_KEY, VERSION, VIDEO_ID, MAX_AGE_MS, MIN_SECONDS, MAX_SECONDS, DEFAULT_LIMIT_MINUTES, CHECK_MS,
+} from "../config/config.js?v=1.2";
+import { isProfile } from "./profile.js?v=1.2";
 
 const lockKey = STORAGE_KEY + ":busy";
 // プロフィールや視聴履歴にキーを混ぜない。保存を選ばない限りページ内だけで使う。
@@ -18,14 +18,18 @@ const validId = id => typeof id === "string" && VIDEO_ID.test(id);
 const unique = items => new Set(items.map(item => item.id)).size === items.length;
 const text = value => typeof value === "string" && value.trim().length > 0;
 
+function validProgress(v) {
+  return validId(v?.id) && Number.isSafeInteger(v.position) && v.position >= 0
+    && (v.partial === undefined || typeof v.partial === "boolean")
+    && typeof v.unavailable === "boolean" && (v.completedAt === null || timestamp(v.completedAt));
+}
+
 function validVideo(v, profile) {
-  return validId(v?.id) && text(v.title) && text(v.channel)
+  return validProgress(v) && text(v.title) && text(v.channel)
     && (v.favorite ? profile.channels.length > 0 && v.category === v.channel : profile.keywords.includes(v.category))
-    && Number.isInteger(v.seconds) && v.seconds >= MIN_SECONDS && v.seconds <= profile.limitMinutes * 60
-    && Number.isInteger(v.position) && v.position >= 0 && v.position <= v.seconds
-    && typeof v.unavailable === "boolean" && typeof v.madeForKids === "boolean"
-    && (v.completedAt === null || timestamp(v.completedAt)) && timestamp(v.fetchedAt)
-    && (!v.madeForKids || (v.completedAt === null && v.position === 0));
+    && Number.isInteger(v.seconds) && v.seconds >= MIN_SECONDS && v.position <= v.seconds
+    && typeof v.madeForKids === "boolean" && timestamp(v.fetchedAt)
+    && (!v.madeForKids || (v.completedAt === null && v.position === 0 && !v.partial));
 }
 
 function validSet(set) {
@@ -36,9 +40,13 @@ function validSet(set) {
     && (set.missingChannels === undefined || (Array.isArray(set.missingChannels)
       && set.missingChannels.every(value => set.profile.channels.includes(value))))
     && Array.isArray(set.videos) && set.videos.length <= set.profile.count
-    && set.videos.every(v => validVideo(v, set.profile)) && unique(set.videos)
+    && set.videos.every(v => validVideo(v, set.profile))
+    && Array.isArray(set.archived) && set.archived.every(validProgress)
+    && unique([...set.videos, ...set.archived])
     && set.totalSeconds === set.videos.reduce((total, v) => total + v.seconds, 0)
-    && set.totalSeconds <= set.profile.limitMinutes * 60);
+    // 残り5分未満で上限を下げた場合は、直前の一覧を抽選時の予算で検証する。
+    && Number.isSafeInteger(set.budgetSeconds) && set.budgetSeconds <= MAX_SECONDS
+    && set.totalSeconds <= set.budgetSeconds);
 }
 
 function validState(data) {
@@ -91,14 +99,28 @@ export function loadState() {
   try { data = JSON.parse(raw); }
   catch { throw new StorageError(corrupt); }
   // 現在のセットと次回用プロフィールは別々に移行する。期限・再生位置・履歴はそのまま残す。
-  const migrating = data?.version === 1;
-  if (migrating) {
+  const migrating = data?.version === 1 || data?.version === 2;
+  if (data?.version === 1) {
     const upgrade = profile => ({ ...profile, channels: [], limitMinutes: DEFAULT_LIMIT_MINUTES });
     data.profile = upgrade(data.profile);
     if (data.set && typeof data.set === "object") data.set.profile = upgrade(data.set.profile);
+  }
+  if (migrating) {
+    if (data.set && typeof data.set === "object") {
+      data.set.archived = [];
+      data.set.budgetSeconds = data.set.profile?.limitMinutes * 60;
+    }
     data.version = VERSION;
   }
   if (!validState(data)) throw new StorageError(corrupt);
+
+  // 旧版は再生途中のIDを履歴に持たない。現在の一覧から復元できる分を取り込む。
+  if (migrating && data.set) {
+    for (const v of data.set.videos) {
+      if (v.madeForKids || (!v.position && !v.completedAt) || data.history.some(item => item.id === v.id)) continue;
+      data.history.push({ id: v.id, watchedAt: v.completedAt ?? data.set.selectedAt, checkedAt: v.fetchedAt });
+    }
+  }
 
   // 閉じていた間に期限を過ぎたAPIデータは、表示・利用する前に破棄する。
   const cutoff = Date.now() - MAX_AGE_MS;
@@ -115,11 +137,12 @@ export function loadState() {
 
 export function saveProfile(profile, initial) {
   const data = loadState();
-  if (initial !== !data) return null;
+  if (initial !== !data) return {};
+  const previous = data?.profile;
   const next = data || { version: VERSION, set: null, history: [] };
   next.profile = profile;
   saveState(next);
-  return next;
+  return { data: next, previous };
 }
 
 export function clearData() {

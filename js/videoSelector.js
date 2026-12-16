@@ -9,8 +9,8 @@ export function playable(video, budget) {
 }
 
 // この段階では本数と必要な最短時間だけを決める。短い動画で選出を確定しない。
-export function planVideos(candidates, history, slots, budget, favorite) {
-  const seen = new Set(history.map(entry => entry.id));
+export function planVideos(candidates, excludedIds, slots, budget, favorite) {
+  const seen = new Set(excludedIds);
   const choices = [];
   for (const video of candidates) {
     if (seen.has(video.id) || !playable(video, budget)) continue;

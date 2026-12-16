@@ -60,6 +60,16 @@ export function isProfile(value) {
     && Number.isInteger(value.hour) && value.hour >= 0 && value.hour <= 23;
 }
 
+// 並べ替えや空行の整理、更新時刻の変更だけでは動画を選び直さない。
+export function sameSelection(a, b) {
+  const sameItems = (left, right) => {
+    const values = new Set(left);
+    return left.length === right.length && right.every(item => values.has(item));
+  };
+  return a.count === b.count && a.limitMinutes === b.limitMinutes
+    && sameItems(a.keywords, b.keywords) && sameItems(a.channels, b.channels);
+}
+
 export function readProfile(form) {
   const data = new FormData(form);
   const profile = {

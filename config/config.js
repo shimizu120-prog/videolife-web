@@ -1,11 +1,12 @@
 export const STORAGE_KEY = "VideoLife:state";
-export const VERSION = 2;
+export const VERSION = 3;
 export const DEFAULT_COUNT = 3;
 export const DEFAULT_HOUR = 18;
 export const MAX_COUNT = 3;
 export const MIN_SECONDS = 300;
 export const DEFAULT_LIMIT_MINUTES = 60;
 export const LIMITS = Array.from({ length: 9 }, (_, i) => DEFAULT_LIMIT_MINUTES + 15 * i);
+export const MAX_SECONDS = Math.max(...LIMITS) * 60;
 export const CHANNEL_ID = /^UC[a-zA-Z0-9_-]{22}$/;
 export const UPLOAD_LIMIT = 50;
 export const PARALLEL_REQUESTS = 3;

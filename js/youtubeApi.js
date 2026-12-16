@@ -3,7 +3,7 @@ import {
   UPLOAD_LIMIT, PARALLEL_REQUESTS, ON_PAGES, KEY_ERROR,
 } from "../config/config.js";
 import { channelLookup } from "./profile.js";
-import { browserKey } from "./storage.js";
+import { browserKey } from "./storage.js?v=1.2";
 
 const endpoint = "https://youtube.googleapis.com/youtube/v3/";
 const invalid = "YouTubeからの応答を確認できませんでした。時間をおいて再試行してください。";
